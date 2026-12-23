@@ -358,6 +358,7 @@
 		(property "opc_id" "boards/esp32-s3"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f1aec5b1-4004-41bb-8673-a41628f4eb68")
 			(effects
 				(font
@@ -1135,6 +1136,7 @@
 		(property "opc_id" "electronic/bme280"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a7159057-8a4f-4f7f-bd66-bc747775bb43")
 			(effects
 				(font

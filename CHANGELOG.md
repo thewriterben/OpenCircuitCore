@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-23) — registry ids are no longer printed on the boards
+- `make_reference_board.py`, `make_sensor_breakout.py` and `make_sensor_node_board.py` set each part's `opc_id` with `footprint.SetField`, and KiCad makes a new field visible on `F.SilkS`. So the print layer carried words such as `electronic/c-0603` across parts and pads. The scripts now hide the field; `make_bom.py` still reads it.
+- The field is hidden in the three committed board files too, 17 ids in all. The boards were not generated again, so the routing and the ground pour are the same.
+- Refreshed: the `F_Silkscreen.gto` of `sensor-node` and `sensor-breakout`, and the three provenance records. The other outputs do not depend on the print layer, and the DRC reports would differ only in their dates, so they stay as they were.
+- DRC with `--severity-all`, before and after: `sensor-node` 135 and 1, `sensor-breakout` 36 and 0, `reference-esp32s3` 7 and 0, all of them silkscreen warnings. The one left is the J2 label on J1's outline.
+
 ### Added (2026-11-05) — sensor-node fab package
 - `scripts/add_ground_pour.py`: GND zone on each copper layer from the Edge.Cuts box, filled with pcbnew's `ZONE_FILLER`; clearance 0.30 mm, thermal reliefs, unconnected islands removed; re-running replaces its own zones by name. Run after routing. On `sensor-node` the fill stops at y = 13.25 mm, the module footprint's antenna keepout.
 - `boards/sensor-node/sensor-node.kicad_dru`: the `npth_min_hole` rule, re-proven on this board per ADR-0006 (at 5.0 mm it flags H1–H4 and nothing else). DRC after pour: **0 violations, 0 unconnected**; warnings are silkscreen only.

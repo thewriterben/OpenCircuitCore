@@ -56,7 +56,7 @@ board:     outline 44.0 x 52.0 mm, 11 components, 4 x M3 holes; design rules = f
 routing:   FreeRouting 2.5.0 (jar, Java 25): 143 tracks, 8 vias, routed_clean in routing.json
 pour:      GND on F.Cu and B.Cu (1185 / 1482 mm^2 filled), stops at the antenna keepout y = 13.25 mm
 DRC:       Found 0 DRC violations, Found 0 unconnected pads   (after pour, JLCPCB profile + sensor-node.kicad_dru)
-warnings:  silk only: 70 silk_overlap, 63 silk_over_copper, 2 silk_edge_clearance (fab clips silk off pads)
+warnings:  silk only: 1 silk_overlap, the J2 label on J1's outline   (2026-12-23, --severity-all)
 fab/:      9 Gerber layers + job file, 1 Excellon drill (34 holes: 12 x 0.20, 8 x 0.30, 10 x 1.00, 4 x 3.20 NPTH), placement CSV
 firmware:  I2C SDA=GPIO8 SCL=GPIO9, BME280 at 0x76 (SDO->GND, CSB->+3V3); strapping/USB pins clear
 ```
@@ -89,7 +89,7 @@ firmware:  I2C SDA=GPIO8 SCL=GPIO9, BME280 at 0x76 (SDO->GND, CSB->+3V3); strapp
 
 ## Not done
 - **An assembly order.** `fab/sensor-node-pos.csv` is KiCad's placement file (Ref, Val, Package, PosX, PosY, Rot, Side). JLCPCB's CPL wants Designator / Mid X / Mid Y / Layer / Rotation, and its rotation zero differs per package from KiCad's. Mapping columns is mechanical, but the rotation offsets have to be checked against JLCPCB's placement preview. They are not invented here. The BOM has no LCSC part numbers either, because OpenPartsCore entries are families, not MPNs.
-- Silkscreen tidy-up: reference labels overlap at this placement density (warnings only).
+- Silkscreen tidy-up: the J2 label overlaps J1's outline (one warning).
 - Stitching vias between the two GND pours; the router's GND tracks and vias carry the connection today.
 - An OBC-Prime `Board` const for this node that `include!`s `pins.rs`; OBC-Prime targets pre-built dev boards today.
 - Enclosure: done. OpenPartsCore `boards/opencircuitcore-sensor-node` (ADR-0008) records J1/J2 and their access from `sensor-node.step`, and OpenDesignCore `examples/sensor-node-enclosure` (0.1) is cut and printed from it. Open: the antenna keep-out around U1 is not yet pinned from Espressif's guidelines.
