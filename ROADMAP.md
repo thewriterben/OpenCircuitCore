@@ -18,6 +18,7 @@
 - [x] Firmware from the netlist: `scripts/make_firmware.py` derives I2C GPIOs and the BME280 address from the exported netlist, refuses strapping/USB pins from the cited registry list, proposes (never runs) the `espflash` deploy (2026-11-04)
 - [ ] OBC-Prime `Board` const that consumes `firmware/pins.rs`; build and flash the sensor-node image once a board exists
 - [x] Board → enclosure co-design: `pcb export step` into OpenDesignCore's mesh import boundary, enclosure fitted to the real board (2026-08-15)
+- [x] Probe pictures: `scripts/draw_probe_points.py` draws one face of a board from its `.kicad_pcb` and marks the pads a meter touches, for the picture of a build step; every pad position checked against KiCad's Gerbers (2026-12-23)
 - [ ] Distributor sourcing: BOM → live price/stock (Octopart/Mouser/LCSC) with price-break optimisation
 - [ ] More fab profiles (PCBWay, OSH Park) alongside the JLCPCB one; each cited to the vendor's published capability
 - [ ] Custom rule file (`.kicad_dru`) for the capabilities KiCad has no board-wide setting for: NPTH annular ring, min non-plated hole, via annular ring
