@@ -119,3 +119,16 @@ jobs:
               sha256_file(blob)
               print("binary artifact hashed unchanged, as intended")
           PY
+
+      # A probe picture tells a person which metal to touch on a powered board, so
+      # a wrong place is worse than no picture. These tests compare every pad with
+      # the Gerbers KiCad plotted from the same board, then read the marks back
+      # out of the drawn pixels, for both faces and all four near edges. One test
+      # is the control: with the mirroring taken out, the underside has to fail.
+      #
+      # KiCad is not needed here, because its Gerbers are committed. The boards
+      # have no part on the back and none turned by an odd angle, so a small test
+      # board in tests/fixtures has both.
+      - name: Probe pictures point at the pads KiCad plotted
+        working-directory: OpenCircuitCore
+        run: python -m unittest discover -s tests
