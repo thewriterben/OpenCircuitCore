@@ -1,2 +1,2 @@
 # MCP surface only. Design scripts need KiCad's bundled Python, not this.
-mcp>=2.0
+mcp>=2.0,<3

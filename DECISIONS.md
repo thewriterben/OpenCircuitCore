@@ -107,3 +107,36 @@ Custom rules fail quietly. A rule whose constraint name is valid but whose condi
 Had the liveness check not been part of the process, that rule would have shipped, DRC would have reported clean, and the board would have carried an unverified constraint under the appearance of a verified one.
 
 **Consequences.** Adding a rule costs an extra two DRC runs. In exchange, "DRC passes" means the rules actually ran. The annular figure is documented in the rule file as not encoded, with the evidence, so the next person does not repeat the experiment — and it is a human check until a copper-ringed NPTH pad appears on a board here. The same discipline applies to any future rule: no exceptions for ones that look obviously right, since the annular rule looked obviously right.
+
+---
+
+## ADR-0007 — An assistant may draw a picture of a board, and still cannot change one
+
+**Date:** 2026-12-23
+**Status:** accepted. Amends the *tool list* of ADR-0005; its decision (the surface does not regenerate a design) stands.
+
+**Context.** `scripts/draw_probe_points.py` draws one face of a board and marks the pads a meter probe touches. A person runs it. An assistant that reaches this repository only through the MCP server cannot, so it is back to naming a pad in words, which is what the pictures replaced. ADR-0005 lists the surface tool by tool, and this one is not on the list.
+
+ADR-0005's reason does not cover a picture. It protects design files, which a script overwrites and a person also edits. A picture is neither: no script here reads it back, and the same board, marks and script give the same picture again. That is the case ADR-0005's last paragraph leaves to OpenDesignCore ADR-0009: what writes only into a store of its own, under names made from the content, executes.
+
+Three things are new when the caller is an assistant and not a person at a prompt:
+- **It can name a path.** A path argument reads or writes wherever the server can.
+- **It can name the wrong pad.** The script refuses a pad that is not there. It cannot tell that a pad is the wrong one.
+- **It can end the server.** The script stops with `SystemExit` on, for example, a board file with Windows line endings. In a tool, that ends the whole MCP server (tried on 2026-12-23 with SDK 2.0.0).
+
+**Options considered.**
+1. Leave it out. Nothing to guard, and a build step has a picture only when a person has drawn one.
+2. Answer with the image and write no file. Closest to ADR-0005, but a build step needs a file and its SHA-256, and Oh-Ben-Claw passes on only the text of an answer.
+3. Write the picture where the caller says. That is a write anywhere the server can write.
+4. Write into one folder that a person names when starting the server, under a name made from the content, never over another file.
+
+**Decision.** Option 4. `draw_probe_points` joins the surface, and it executes.
+- **A board is a name, never a path:** a folder in `boards/`, or one in the folder a person gave as `OCC_BOARDS`, for a board whose file may not enter this repository. A name found in both is refused.
+- **Pictures go to `OCC_PICTURES`.** There is no default: without it the tool refuses and names the setting.
+- **Every mark says which net it expects.** If the pad is on another net, the tool refuses and names the net it is on. A plus in front, capitals and spaces around the name do not count, so `3V3` is `+3V3`: a check that refuses what people ordinarily write teaches its caller to copy the net from the refusal, and then it checks nothing. `3.3V` is not `3V3`, because KiCad has a power symbol for each. A net inside a sheet needs its whole name, such as `/left/OUT`, because two sheets can use one short name.
+- **What the script refuses, the tool refuses,** and then nothing is written.
+- **A refusal is an answer.** The server keeps running.
+
+A file name carries the first 16 characters of the file's SHA-256: a build step in OpenBuildCore takes at most 64 characters per part of a path, and a full SHA-256 with `.png` has 68. The record is named after its own content, not the picture's, because two board files can give the same picture.
+
+**Consequences.** The surface now writes two kinds of file: check reports that can be made again, and pictures with their records in a folder of their own. No tool on it can alter a design, as before. The tool never deletes, so that folder grows until a person empties it. The net check shows a mix-up and cannot rule one out: a wrong pad on the right net passes, and so does a call repeated with the net that the refusal named. On a board where `5V` and `+5V` are two nets, a mix-up of those two passes as well.

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-23) — an assistant can draw probe pictures
+- `occ_mcp`: the tool `draw_probe_points` gives an assistant the pictures of `scripts/draw_probe_points.py` (ADR-0007). A board is a name, never a path: one in `boards/`, or one in the folder a person names as `OCC_BOARDS`. The picture and its record go into the folder a person names as `OCC_PICTURES`, under names made from their content and never over another file.
+- Every mark says which net it expects. When the pad is on another net, the tool refuses and names the net it is on. Capitals and a plus in front do not count, so `3V3` is `+3V3`.
+- `scripts/draw_probe_points.py`: one function now draws the picture and makes its record, and the tool calls the same one. Pictures and records are unchanged. Two refusals no longer name a command-line option.
+- `tests/test_probe_picture_tool.py`, run in CI: one test makes real calls to the server and compares the picture with the script's, byte for byte. For that CI installs the MCP SDK, its first Python package, and `occ_mcp/requirements.txt` now stops below SDK 3.
+
 ### Fixed (2026-12-23) — registry ids are no longer printed on the boards
 - `make_reference_board.py`, `make_sensor_breakout.py` and `make_sensor_node_board.py` set each part's `opc_id` with `footprint.SetField`, and KiCad makes a new field visible on `F.SilkS`. So the print layer carried words such as `electronic/c-0603` across parts and pads. The scripts now hide the field; `make_bom.py` still reads it.
 - The field is hidden in the three committed board files too, 17 ids in all. The boards were not generated again, so the routing and the ground pour are the same.

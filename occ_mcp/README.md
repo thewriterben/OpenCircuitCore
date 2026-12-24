@@ -1,17 +1,25 @@
 # occ_mcp — MCP surface
 
-Lets an agent inspect and verify designs without being able to damage one.
+Lets an agent inspect and verify designs, and draw pictures of them, without being able to damage one.
 
 ## Install and register
 
 ```
 pip install -r occ_mcp/requirements.txt
-claude mcp add opencircuitcore --scope user -- python <abs-path>/occ_mcp/server.py
+claude mcp add opencircuitcore --scope user -e OCC_PICTURES=<folder> -- python <abs-path>/occ_mcp/server.py
 ```
 
 Use the **absolute path**, not `python -m occ_mcp.server`: `-m` resolves against the client's working directory, so a module-style registration works from this repo and fails from anywhere else. Found by registering it that way and watching it fail.
 
-`KICAD_CLI` overrides kicad-cli discovery.
+The settings are environment variables:
+
+| Setting | Does |
+|---|---|
+| `KICAD_CLI` | Overrides kicad-cli discovery |
+| `OCC_PICTURES` | The folder for the pictures of `draw_probe_points`. There is no default: without it that tool refuses |
+| `OCC_BOARDS` | Optional. A folder with boards of your own, for `draw_probe_points` only: one folder per board, named as you call the board, with one `.kicad_pcb` in it |
+
+A board file with CRLF line endings is refused. `scripts/lf.py` converts a file in place, so run it on a copy.
 
 ## Tools
 
@@ -22,6 +30,7 @@ Use the **absolute path**, not `python -m occ_mcp.server`: `-m` resolves against
 | `get_provenance` | Sources, upstream netlist, outputs, checks, KiCad version, commit |
 | `list_fab_profiles` | Manufacturer capabilities **with their citations** |
 | `verify` | Runs ERC and DRC, returns the counts |
+| `draw_probe_points` | Draws one face of a board and marks the pads a meter probe touches. Refuses a mark whose pad is on another net than the mark says |
 
 ## What is deliberately missing
 
@@ -30,6 +39,8 @@ Use the **absolute path**, not `python -m occ_mcp.server`: `-m` resolves against
 The short version: this repo's writes are not content-addressed artifacts, they are design files a human also edits. A person routes a board for an evening; an agent calls `regenerate` for an unrelated reason; the routing is gone, with no undo. Building stays a person's action at the CLI until there is something that can tell "regenerate a file nobody touched" from "regenerate over a human's work".
 
 `verify` executes because its only writes are regenerable check reports and it cannot alter a design. Note that a correct unrouted board reports **0 violations with a non-zero unconnected count** — that is a true statement about an unrouted board, not a failure.
+
+`draw_probe_points` executes because a picture is not a design (ADR-0007). It takes a board's name and no path, and it writes the picture and its record into `OCC_PICTURES`, under names made from their content and never over another file. It deletes nothing, so that folder grows until a person empties it.
 
 ## SDK note
 

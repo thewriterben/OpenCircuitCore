@@ -127,6 +127,12 @@ jobs:
               print("binary artifact hashed unchanged, as intended")
           PY
 
+      # The MCP server is the only thing here that needs a Python package. One test
+      # below calls it the way an assistant does, and fails in CI without the SDK.
+      - name: Install the MCP SDK
+        working-directory: OpenCircuitCore
+        run: python -m pip install -r occ_mcp/requirements.txt
+
       # A probe picture tells a person which metal to touch on a powered board, so
       # a wrong place is worse than no picture. These tests compare every pad with
       # the Gerbers KiCad plotted from the same board, then read the marks back
@@ -136,6 +142,10 @@ jobs:
       # KiCad is not needed here, because its Gerbers are committed. The boards
       # have no part on the back and none turned by an odd angle, so a small test
       # board in tests/fixtures has both.
+      #
+      # A second file tests what an assistant may ask for and what its call may
+      # write: boards by name only, no mark on another net than it says, and no
+      # file ever replaced (ADR-0007).
       - name: Probe pictures point at the pads KiCad plotted
         working-directory: OpenCircuitCore
         run: python -m unittest discover -s tests
