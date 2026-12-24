@@ -22,7 +22,7 @@
 - [ ] Distributor sourcing: BOM → live price/stock (Octopart/Mouser/LCSC) with price-break optimisation
 - [ ] More fab profiles (PCBWay, OSH Park) alongside the JLCPCB one; each cited to the vendor's published capability
 - [ ] Custom rule file (`.kicad_dru`) for the capabilities KiCad has no board-wide setting for: NPTH annular ring, min non-plated hole, via annular ring
-- [ ] MCP surface: design / verify / bom as tools (ADR-0009 execute-vs-propose line)
+- [x] MCP surface: `occ_mcp/` lists boards, BOMs, provenance and fab profiles, runs ERC and DRC (2026-08-16), and draws probe pictures (2026-12-23). Building a design is not on it, on purpose (ADR-0005)
 
 ## Not ever
 - Linking KiCad (GPLv3 stays at the process boundary)

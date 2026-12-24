@@ -38,7 +38,7 @@ A Python 3.11 runtime ships alongside for `pcbnew` scripting where the CLI is no
 - **KiCad:** external process only (GPLv3 containment, ADR-0002). Pin the major version; record it in provenance.
 - **Fabrication:** outputs hand off to AdvancedStudio (local) or Project BINGO (network). A BINGO asset can reference this repo's provenance record the same way it references OpenDesignCore's (see ODC wiki: bingo-odc-provenance-contract).
 - **Co-design with OpenDesignCore:** `pcb export step` (or `stl`) produces the board solid; ODC imports it at its mesh boundary — units declared, content-addressed — and fits the enclosure to it. This replaces the "contract file, format TBD" that stood here before, with a mechanism that exists.
-- **MCP surface (later):** design / verify / bom as tools, following ADR-0009 in OpenDesignCore — effects inside our own stores execute, anything reaching a fabricator proposes.
+- **MCP surface:** `occ_mcp/` inspects and verifies designs (ADR-0005) and draws probe pictures into a folder of their own (ADR-0007). No tool on it builds, changes or exports a design.
 
 ## Determinism
 

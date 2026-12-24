@@ -333,7 +333,7 @@ def read_marks(board: Board, face: str, asked: list[tuple[str, str, str]]) -> li
             wrong.append(f"{name}: marked twice")
         marks.append(Mark(kind, label, pad))
     if not any(kind != "lookalike" for kind, _, _ in asked):
-        wrong.append("nothing to touch: give --red or --black at least once")
+        wrong.append("nothing to touch: no mark is red or black")
     if len(asked) > 2 * len(TAGS_ACROSS):
         wrong.append(f"{len(asked)} marks: more than {2 * len(TAGS_ACROSS)} is not one step")
     if wrong:
@@ -483,7 +483,7 @@ def draw(board: Board, face: str, near: str, marks: list[Mark], title: str = "")
     return canvas
 
 
-# --- the record beside it ---------------------------------------------------
+# --- the picture and the record beside it -----------------------------------
 
 
 def millimetres(value: float) -> str:
@@ -492,16 +492,26 @@ def millimetres(value: float) -> str:
     return "0" if text == "-0" else text
 
 
-def record(args: argparse.Namespace, board_sha: str, png: bytes, marks: list[Mark]) -> dict:
-    return {
+def picture_and_record(path: Path, face: str, near: str, asked: list[tuple[str, str, str]],
+                       title: str = "", part_names: bool = True) -> tuple[bytes, dict]:
+    """The PNG and its record. Whoever saves the PNG adds the file's name to the record."""
+    if title and (why := wrong_text(title, WIDTH - 2 * MARGIN, TITLE)):
+        raise Refusal(f"title: {why[0]}")
+    board = read_board(path)
+    if not part_names:
+        board.names.clear()
+    marks = read_marks(board, face, asked)
+    board_sha = sha256_file(path)
+    png = draw(board, face, near, marks, title).png()
+    return png, {
         "schema": SCHEMA,
         "versions": {"generator": "opencircuitcore/draw_probe_points.py", "script": VERSION},
-        "board": {"name": args.board.name, "sha256": board_sha},
-        "picture": {"name": args.out.name, "sha256": hashlib.sha256(png).hexdigest()},
-        "face": args.face,
-        "near_edge": args.near,
-        "part_names": not args.no_names,
-        "title": args.title,
+        "board": {"name": path.name, "sha256": board_sha},
+        "picture": {"sha256": hashlib.sha256(png).hexdigest()},
+        "face": face,
+        "near_edge": near,
+        "part_names": part_names,
+        "title": title,
         "marks": [{
             "pad": mark.pad.name,
             "kind": "lookalike" if mark.kind == "lookalike" else "touch",
@@ -536,20 +546,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.out.suffix != ".png" or not args.out.parent.is_dir():
             raise Refusal(f"--out {args.out}: not a .png in a folder that exists")
-        if args.title and (why := wrong_text(args.title, WIDTH - 2 * MARGIN, TITLE)):
-            raise Refusal(f"--title: {why[0]}")
-        board = read_board(args.board)
-        if args.no_names:
-            board.names.clear()
-        marks = read_marks(board, args.face, asked)
-        board_sha = sha256_file(args.board)
-        png = draw(board, args.face, args.near, marks, args.title).png()
+        png, record = picture_and_record(args.board, args.face, args.near, asked, args.title,
+                                         not args.no_names)
     except (Refusal, SystemExit) as refusal:  # sha256_file ends with a SystemExit
         print(f"No picture was drawn.\n{refusal}", file=sys.stderr)
         return 1
+    record["picture"]["name"] = args.out.name
     args.out.write_bytes(png)
-    beside.write_bytes(canonical(record(args, board_sha, png, marks)) + b"\n")
-    print(f"wrote {args.out} and {beside.name}: {len(marks)} marks, {args.face}")
+    beside.write_bytes(canonical(record) + b"\n")
+    print(f"wrote {args.out} and {beside.name}: {len(asked)} marks, {args.face}")
     return 0
 
 

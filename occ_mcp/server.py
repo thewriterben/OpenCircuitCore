@@ -10,6 +10,9 @@ files, and ADR-0004 already warns that GUI edits put the artifact ahead of its
 source. An agent silently regenerating would destroy a human's routing work
 with no undo. Building is a person's action at the CLI.
 
+`draw_probe_points` makes a file to keep, and that file is a picture: it goes
+into a folder of its own that a person names -- see ADR-0007.
+
 Package is `occ_mcp`, not `mcp`, because the latter shadows the SDK.
 
 Run:
@@ -20,14 +23,17 @@ Requires:  pip install -r occ_mcp/requirements.txt
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 try:
     # SDK 2.x: MCPServer replaced FastMCP; mcp.server.fastmcp is gone.
     from mcp.server import MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "Missing or too-old dependency. Run: pip install -r occ_mcp/requirements.txt"
@@ -36,6 +42,9 @@ except ImportError as exc:  # pragma: no cover
 ROOT = Path(__file__).resolve().parent.parent
 BOARDS = ROOT / "boards"
 PROFILES = ROOT / "fab-profiles"
+
+sys.path.insert(0, str(ROOT / "occ_mcp"))  # not there after `python -m`
+import probe_pictures  # noqa: E402
 
 server = MCPServer("opencircuitcore")
 
@@ -178,6 +187,16 @@ def verify(board: str) -> dict:
     if not result["checks"]:
         raise ValueError(f"no schematic or board files in {directory.name}")
     return result
+
+
+@server.tool()
+@functools.wraps(probe_pictures.draw_probe_points)
+def draw_probe_points(**request) -> dict:
+    try:
+        return probe_pictures.draw_probe_points(**request)
+    except (ValueError, OSError) as reason:
+        # From SDK 2.1 on, the text of any exception but a ToolError stays on the server.
+        raise ToolError(str(reason)) from reason
 
 
 def main() -> None:
