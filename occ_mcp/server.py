@@ -67,19 +67,32 @@ def _kicad_cli() -> Path:
 
 
 def _run(command: list, **options) -> subprocess.CompletedProcess:
-    """That KiCad does not start, or does not finish in time, is a refusal too."""
+    """Run KiCad on the file at the end of the command.
+
+    A check that was not done must not look like a passed one. So it is a refusal when KiCad
+    does not start, does not finish in time, or ends with an exit code other than 0. With the
+    options used here it ends with 0 whether or not it finds violations.
+    """
     try:
-        return subprocess.run(command, **options)
+        # KiCad writes UTF-8, also on Windows, where that is not what Python expects.
+        out = subprocess.run(
+            command, capture_output=True, encoding="utf-8", errors="replace", **options)
     except (OSError, subprocess.TimeoutExpired) as reason:
         raise ToolError(f"{command[0]} failed: {reason}") from reason
+    if out.returncode:
+        lines = out.stdout.splitlines() + out.stderr.splitlines()
+        said = "; ".join(line for line in lines if line.strip()) or "nothing"
+        raise ToolError(
+            f"KiCad ended with exit code {out.returncode} on {command[-1]}. It said: {said}")
+    return out
 
 
 def _board_dir(board: str) -> Path:
-    path = BOARDS / board
-    if not path.is_dir():
-        known = ", ".join(sorted(p.name for p in BOARDS.iterdir() if p.is_dir()))
-        raise ToolError(f"unknown board '{board}'. Known: {known}")
-    return path
+    """The board's folder. The name is only compared, it never becomes a path."""
+    folders = {path.name: path for path in BOARDS.iterdir() if path.is_dir()}
+    if board not in folders:
+        raise ToolError(f"unknown board '{board}'. Known: {', '.join(sorted(folders))}")
+    return folders[board]
 
 
 @server.tool()
@@ -168,6 +181,11 @@ def verify(board: str) -> dict:
     a board with correct nets and no routing reports zero violations and a
     non-zero unconnected count, which is a true statement about an unrouted
     board, not a failure.
+
+    A check that KiCad could not do is refused, with what KiCad said. But KiCad
+    says nothing when it cannot read a file that belongs to the one it checks:
+    the rules (`.kicad_dru`), the project settings (`.kicad_pro`) or a sheet. It
+    checks without what it could not read, and the answer does not show that.
     """
     directory = _board_dir(board)
     cli = _kicad_cli()
@@ -177,7 +195,7 @@ def verify(board: str) -> dict:
         out = _run(
             [str(cli), "sch", "erc", "--severity-error",
              "-o", "erc-report.txt", schematic.name],
-            cwd=directory, capture_output=True, text=True, timeout=300,
+            cwd=directory, timeout=300,
         )
         result["checks"].append({
             "kind": "erc", "file": schematic.name,
@@ -188,7 +206,7 @@ def verify(board: str) -> dict:
         out = _run(
             [str(cli), "pcb", "drc", "--severity-error",
              "-o", "drc-report.txt", pcb.name],
-            cwd=directory, capture_output=True, text=True, timeout=600,
+            cwd=directory, timeout=600,
         )
         result["checks"].append({
             "kind": "drc", "file": pcb.name,

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-23) — `verify` refuses when a check was not done, and a board is a name everywhere
+- `occ_mcp`: `verify` now refuses when KiCad ends with an error, and passes on what KiCad said. Before, a board file that KiCad could not load gave an empty list of counts, which reads like a board without violations. Violations are still an answer, not a refusal.
+- `get_bom`, `get_provenance` and `verify` now take only the name of a board in `boards/`, as `draw_probe_points` does (ADR-0007). Before, a path was accepted too, so `get_bom` could read a parts list outside this repository, and `verify` could run KiCad there and leave its report.
+- Not fixed, and described in `occ_mcp/README.md`: KiCad says nothing when it cannot read a rules file, the project settings or a sheet, so `verify` cannot tell.
+- `tests/test_server_refusals.py`, run in CI: Python stands in for KiCad, which CI does not have. The exit codes 3 and 4 and the texts with them are those of KiCad 10.0.5.
+
 ### Fixed (2026-12-23) — the older MCP tools say why they refuse
 - `occ_mcp`: `get_bom`, `get_provenance` and `verify` now raise a `ToolError` when they refuse. From SDK 2.1 on, the text of any other exception stays on the server, so a caller read `Error executing tool get_provenance` and not which command writes the missing record.
 - `verify` also refuses with a reason when KiCad cannot be started or does not finish in time.
