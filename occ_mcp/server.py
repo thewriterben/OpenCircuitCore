@@ -23,6 +23,7 @@ Requires:  pip install -r occ_mcp/requirements.txt
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import os
 import subprocess
@@ -32,6 +33,7 @@ from pathlib import Path
 try:
     # SDK 2.x: MCPServer replaced FastMCP; mcp.server.fastmcp is gone.
     from mcp.server import MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "Missing or too-old dependency. Run: pip install -r occ_mcp/requirements.txt"
@@ -42,7 +44,7 @@ BOARDS = ROOT / "boards"
 PROFILES = ROOT / "fab-profiles"
 
 sys.path.insert(0, str(ROOT / "occ_mcp"))  # not there after `python -m`
-from probe_pictures import draw_probe_points  # noqa: E402
+import probe_pictures  # noqa: E402
 
 server = MCPServer("opencircuitcore")
 
@@ -187,7 +189,14 @@ def verify(board: str) -> dict:
     return result
 
 
-server.tool()(draw_probe_points)
+@server.tool()
+@functools.wraps(probe_pictures.draw_probe_points)
+def draw_probe_points(**request) -> dict:
+    try:
+        return probe_pictures.draw_probe_points(**request)
+    except (ValueError, OSError) as reason:
+        # From SDK 2.1 on, the text of any exception but a ToolError stays on the server.
+        raise ToolError(str(reason)) from reason
 
 
 def main() -> None:

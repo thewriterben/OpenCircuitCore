@@ -5,6 +5,7 @@
 ### Added (2026-12-23) — an assistant can draw probe pictures
 - `occ_mcp`: the tool `draw_probe_points` gives an assistant the pictures of `scripts/draw_probe_points.py` (ADR-0007). A board is a name, never a path: one in `boards/`, or one in the folder a person names as `OCC_BOARDS`. The picture and its record go into the folder a person names as `OCC_PICTURES`, under names made from their content and never over another file.
 - Every mark says which net it expects. When the pad is on another net, the tool refuses and names the net it is on. Capitals and a plus in front do not count, so `3V3` is `+3V3`.
+- The reason for a refusal reaches the caller with every SDK 2. From SDK 2.1 on that takes a `ToolError`, and `draw_probe_points` raises one. `get_bom`, `get_provenance` and `verify` do not yet, so with a newer SDK their refusals arrive without the reason.
 - `scripts/draw_probe_points.py`: one function now draws the picture and makes its record, and the tool calls the same one. Pictures and records are unchanged. Two refusals no longer name a command-line option.
 - `tests/test_probe_picture_tool.py`, run in CI: one test makes real calls to the server and compares the picture with the script's, byte for byte. For that CI installs the MCP SDK, its first Python package, and `occ_mcp/requirements.txt` now stops below SDK 3.
 

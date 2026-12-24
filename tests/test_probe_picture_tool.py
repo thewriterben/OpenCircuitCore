@@ -5,9 +5,9 @@
 The picture itself is held to account in test_draw_probe_points.py. Here it is which boards
 can be named, whether a wrong net is noticed, and what the call may write (ADR-0007).
 
-One test makes real calls to the real server and one imports it, so both need the MCP SDK that
-the server needs: pip install -r occ_mcp/requirements.txt. Without the SDK they are skipped,
-except in CI. There a skipped test would look like a passed one, so the import has to work.
+Three tests use the real server, so they need the MCP SDK that it needs: pip install -r
+occ_mcp/requirements.txt. Without the SDK they are skipped, except in CI. There a skipped test
+would look like a passed one, so the import has to work.
 """
 
 import asyncio
@@ -257,6 +257,16 @@ class ProbePictureTool(unittest.TestCase):
         by_script["picture"]["name"] = picture.name  # the one thing the two may differ in
         self.assertEqual(answer["record"], by_script)
         self.assertEqual(len(self.written()), 2)
+
+    @unittest.skipUnless(ClientSession, "needs the MCP SDK: occ_mcp/requirements.txt")
+    def test_the_reason_for_a_refusal_is_passed_on(self):
+        """SDK 2.0 passes on the text of any exception, and from 2.1 on only a ToolError's."""
+        import server
+        for reason in (ValueError("on another net"), OSError(28, "No space left on device")):
+            with (self.subTest(reason=reason), self.assertRaises(server.ToolError) as refused,
+                  mock.patch.object(tool, "draw_probe_points", side_effect=reason)):
+                server.draw_probe_points()
+            self.assertEqual(str(refused.exception), str(reason))
 
     @unittest.skipUnless(ClientSession, "needs the MCP SDK: occ_mcp/requirements.txt")
     def test_the_server_can_be_started_as_a_module_too(self):

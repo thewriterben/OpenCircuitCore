@@ -135,7 +135,7 @@ Three things are new when the caller is an assistant and not a person at a promp
 - **Pictures go to `OCC_PICTURES`.** There is no default: without it the tool refuses and names the setting.
 - **Every mark says which net it expects.** If the pad is on another net, the tool refuses and names the net it is on. A plus in front, capitals and spaces around the name do not count, so `3V3` is `+3V3`: a check that refuses what people ordinarily write teaches its caller to copy the net from the refusal, and then it checks nothing. `3.3V` is not `3V3`, because KiCad has a power symbol for each. A net inside a sheet needs its whole name, such as `/left/OUT`, because two sheets can use one short name.
 - **What the script refuses, the tool refuses,** and then nothing is written.
-- **A refusal is an answer.** The server keeps running.
+- **A refusal is an answer.** The server keeps running, and the reason reaches the caller. From SDK 2.1 on that takes a `ToolError`: the text of any other exception stays on the server.
 
 A file name carries the first 16 characters of the file's SHA-256: a build step in OpenBuildCore takes at most 64 characters per part of a path, and a full SHA-256 with `.png` has 68. The record is named after its own content, not the picture's, because two board files can give the same picture.
 
