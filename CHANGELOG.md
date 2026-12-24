@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-23) — registry ids are no longer printed on the boards
+- `make_reference_board.py`, `make_sensor_breakout.py` and `make_sensor_node_board.py` set each part's `opc_id` with `footprint.SetField`, and KiCad makes a new field visible on `F.SilkS`. So the print layer carried words such as `electronic/c-0603` across parts and pads. The scripts now hide the field; `make_bom.py` still reads it.
+- The field is hidden in the three committed board files too, 17 ids in all. The boards were not generated again, so the routing and the ground pour are the same.
+- Refreshed: the `F_Silkscreen.gto` of `sensor-node` and `sensor-breakout`, and the three provenance records. The other outputs do not depend on the print layer, and the DRC reports would differ only in their dates, so they stay as they were.
+- DRC with `--severity-all`, before and after: `sensor-node` 135 and 1, `sensor-breakout` 36 and 0, `reference-esp32s3` 7 and 0, all of them silkscreen warnings. The one left is the J2 label on J1's outline.
+- `scripts/verify_print_fields.py`, run in CI: fails when a board shows an `opc_id` field. Proven to fire per ADR-0006: on the boards from before this fix it names all 17 ids, and with one hide mark taken out it names that id and no other.
+
 ### Added (2026-12-23) — pictures for meter readings
 - `scripts/draw_probe_points.py`, with `scripts/png_canvas.py`: draws one face of a board from its `.kicad_pcb` and marks the pads a meter probe touches, for the picture of a build step. OpenBuildCore's project schema gives a step a `reading` but no field for where the probes go. It takes the face, the board edge toward the reader, and marks such as `--red J1.1 "J1 pin 1"`, `--black` and `--not` (looks like it, do not touch). Every position comes from the file. A mark on a part or pad that does not exist, on the other face, under solder mask, or on a number that several pads share is refused by name, and then nothing is written. Part names are drawn as the file prints them, and `--no-names` leaves them out for a board that was made without them. Beside the PNG goes `<name>.probes.json`: the sha256 of the board and of the picture, the script's version, and each mark's net and position in mm. Standard library only; no new dependency.
 - `tests/`, run in CI: every pad of `sensor-node`, `sensor-breakout` and a small test board (parts turned by 30° and 90°, one on the back, copper off-centre from its holes) is compared with the Gerbers KiCad plotted, and the marks are read back out of the drawn pixels for both faces and all four near edges. The control: the underside without mirroring has to fail.

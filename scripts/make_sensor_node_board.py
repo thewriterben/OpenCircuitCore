@@ -95,6 +95,9 @@ def place_parts(board, parts: list, placement: dict, netmap: dict) -> tuple[list
         footprint.SetValue(part["value"])
         if part["opc_id"]:
             footprint.SetField("opc_id", part["opc_id"])
+            # SetField makes a new field visible on F.SilkS. Hidden, the id is not
+            # printed on the board, and make_bom.py can still read it.
+            footprint.GetField("opc_id").SetVisible(False)
         board.Add(footprint)
 
         for pad in footprint.Pads():

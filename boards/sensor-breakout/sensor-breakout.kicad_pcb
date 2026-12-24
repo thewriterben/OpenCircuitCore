@@ -356,6 +356,7 @@
 		(property "opc_id" "electronic/bme280"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "af31e3e1-016e-4b49-b37b-e3e1477ff33d")
 			(effects
 				(font
@@ -673,6 +674,7 @@
 		(property "opc_id" "electronic/r-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "ebb758be-ee66-4349-a3fa-42be289292d9")
 			(effects
 				(font
@@ -830,6 +832,7 @@
 		(property "opc_id" "electronic/r-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "46539ddc-1c99-4666-ac19-463b6d9efcd0")
 			(effects
 				(font
@@ -987,6 +990,7 @@
 		(property "opc_id" "electronic/c-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5947270e-5ff3-4042-aeb3-51468da72d8e")
 			(effects
 				(font

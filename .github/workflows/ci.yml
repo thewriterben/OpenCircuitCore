@@ -55,6 +55,13 @@ jobs:
         working-directory: OpenCircuitCore
         run: python scripts/verify_provenance.py
 
+      # KiCad shows a new field on the print layer unless it is hidden, and the
+      # DRC runs of this repo ask for errors only, so they say nothing about it.
+      # That is how two boards had every part's registry id in their Gerbers.
+      - name: No board prints a registry id
+        working-directory: OpenCircuitCore
+        run: python scripts/verify_print_fields.py
+
       - name: Every BOM line resolves to a registry part
         working-directory: OpenCircuitCore
         run: python scripts/verify_bom.py

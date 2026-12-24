@@ -28,6 +28,10 @@ as a broken board rather than a mis-documented flag. The committed report has al
 said `Report includes: Errors`, so the original run used the flag and the README did
 not record it.
 
+Those seven came from the two registry ids (`opc_id`), which were on the print layer
+by mistake, across pads. They are hidden since 2026-12-23, and the report without the
+flag now says zero as well. The flag stays, because the committed report is made with it.
+
 ## Co-design: fit an enclosure to the real board
 
 ```

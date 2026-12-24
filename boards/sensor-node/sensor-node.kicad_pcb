@@ -258,6 +258,7 @@
 		(property "opc_id" "electronic/c-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "41beca01-353d-4501-94fe-9e21f1084e2e")
 			(effects
 				(font
@@ -409,6 +410,7 @@
 		(property "opc_id" "electronic/esp32-s3-wroom-1"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "71883aac-567e-4b73-afca-0d1444a47014")
 			(effects
 				(font
@@ -1346,6 +1348,7 @@
 		(property "opc_id" "electronic/bme280"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "ea25a3a8-f7fa-49ca-9e69-575d70389250")
 			(effects
 				(font
@@ -1769,6 +1772,7 @@
 		(property "opc_id" "electronic/c-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "92aee564-4905-44cc-a471-76910d8fcef5")
 			(effects
 				(font
@@ -1926,6 +1930,7 @@
 		(property "opc_id" "electronic/c-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "46b87c7d-a07c-4293-baca-32448340fbc1")
 			(effects
 				(font
@@ -2189,6 +2194,7 @@
 		(property "opc_id" "electronic/c-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2f482eff-1db7-4668-ad70-0751278e1042")
 			(effects
 				(font
@@ -2346,6 +2352,7 @@
 		(property "opc_id" "electronic/pinheader-2.54-1x04"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "51b455f7-14c6-4337-b197-e0f90b0b9d64")
 			(effects
 				(font
@@ -2602,6 +2609,7 @@
 		(property "opc_id" "electronic/r-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2fed5398-8b28-41e2-9f09-b69fd0a9348a")
 			(effects
 				(font
@@ -2759,6 +2767,7 @@
 		(property "opc_id" "electronic/pinheader-2.54-1x06"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "04217478-159d-4c85-b4d6-17695a6c0dc0")
 			(effects
 				(font
@@ -3033,6 +3042,7 @@
 		(property "opc_id" "electronic/r-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "40cb6400-41db-4fc2-a160-0f3e5f3a22a0")
 			(effects
 				(font
@@ -3190,6 +3200,7 @@
 		(property "opc_id" "electronic/r-0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b591a9a2-60f4-422e-ad76-c16b9c8e2fc3")
 			(effects
 				(font

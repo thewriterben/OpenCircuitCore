@@ -146,6 +146,9 @@ def add_components(board) -> list:
         # The registry binding travels with the footprint, so the BOM is
         # resolved from the design, not reconstructed from designators.
         footprint.SetField("opc_id", spec["opc_id"])
+        # SetField makes a new field visible on F.SilkS. Hidden, the id is not
+        # printed on the board, and make_bom.py can still read it.
+        footprint.GetField("opc_id").SetVisible(False)
         board.Add(footprint)
         placed.append(
             {
