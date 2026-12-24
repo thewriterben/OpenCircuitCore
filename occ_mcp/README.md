@@ -46,4 +46,4 @@ The short version: this repo's writes are not content-addressed artifacts, they 
 
 Written against MCP Python SDK **2.x** (`MCPServer`; `mcp.server.fastmcp` no longer exists). Package named `occ_mcp` so it cannot shadow the SDK.
 
-From SDK 2.1 on, the text of an exception reaches the caller only when it is a `ToolError`. `draw_probe_points` raises one when it refuses. The older tools do not yet: with a newer SDK the reason for their refusal is only in the server's log.
+From SDK 2.1 on, the text of an exception reaches the caller only when it is a `ToolError`. Every tool here that refuses raises one. Any other exception is a fault: the caller reads only which tool failed, and the rest is in the server's log.

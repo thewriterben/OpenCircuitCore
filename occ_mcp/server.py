@@ -13,6 +13,9 @@ with no undo. Building is a person's action at the CLI.
 `draw_probe_points` makes a file to keep, and that file is a picture: it goes
 into a folder of its own that a person names -- see ADR-0007.
 
+A tool that refuses raises `ToolError`, so that its reason reaches the caller.
+From SDK 2.1 on, the text of any other exception stays on the server.
+
 Package is `occ_mcp`, not `mcp`, because the latter shadows the SDK.
 
 Run:
@@ -60,14 +63,22 @@ def _kicad_cli() -> Path:
     ):
         if candidate.exists():
             return candidate
-    raise RuntimeError("kicad-cli not found; set KICAD_CLI")
+    raise ToolError("kicad-cli not found; set KICAD_CLI")
+
+
+def _run(command: list, **options) -> subprocess.CompletedProcess:
+    """That KiCad does not start, or does not finish in time, is a refusal too."""
+    try:
+        return subprocess.run(command, **options)
+    except (OSError, subprocess.TimeoutExpired) as reason:
+        raise ToolError(f"{command[0]} failed: {reason}") from reason
 
 
 def _board_dir(board: str) -> Path:
     path = BOARDS / board
     if not path.is_dir():
         known = ", ".join(sorted(p.name for p in BOARDS.iterdir() if p.is_dir()))
-        raise ValueError(f"unknown board '{board}'. Known: {known}")
+        raise ToolError(f"unknown board '{board}'. Known: {known}")
     return path
 
 
@@ -110,7 +121,7 @@ def get_bom(board: str) -> list:
                 row["_file"] = path.name
                 rows.append(row)
     if not rows:
-        raise ValueError(f"no BOM csv in {directory.name}; generate one first")
+        raise ToolError(f"no BOM csv in {directory.name}; generate one first")
     return rows
 
 
@@ -120,7 +131,7 @@ def get_provenance(board: str) -> dict:
     directory = _board_dir(board)
     path = directory / f"{board}.provenance.json"
     if not path.exists():
-        raise ValueError(
+        raise ToolError(
             f"no provenance record for {board}. Run scripts/emit_provenance.py "
             f"boards/{board} — this server does not write design artifacts."
         )
@@ -163,7 +174,7 @@ def verify(board: str) -> dict:
     result: dict = {"board": board, "checks": []}
 
     for schematic in sorted(directory.glob("*.kicad_sch")):
-        out = subprocess.run(
+        out = _run(
             [str(cli), "sch", "erc", "--severity-error",
              "-o", "erc-report.txt", schematic.name],
             cwd=directory, capture_output=True, text=True, timeout=300,
@@ -174,7 +185,7 @@ def verify(board: str) -> dict:
         })
 
     for pcb in sorted(directory.glob("*.kicad_pcb")):
-        out = subprocess.run(
+        out = _run(
             [str(cli), "pcb", "drc", "--severity-error",
              "-o", "drc-report.txt", pcb.name],
             cwd=directory, capture_output=True, text=True, timeout=600,
@@ -185,7 +196,7 @@ def verify(board: str) -> dict:
         })
 
     if not result["checks"]:
-        raise ValueError(f"no schematic or board files in {directory.name}")
+        raise ToolError(f"no schematic or board files in {directory.name}")
     return result
 
 
@@ -195,7 +206,6 @@ def draw_probe_points(**request) -> dict:
     try:
         return probe_pictures.draw_probe_points(**request)
     except (ValueError, OSError) as reason:
-        # From SDK 2.1 on, the text of any exception but a ToolError stays on the server.
         raise ToolError(str(reason)) from reason
 
 
